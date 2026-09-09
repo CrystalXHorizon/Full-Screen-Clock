@@ -2,8 +2,11 @@
 import json
 import sys
 import time
+import re
 import tkinter as tk
+from tkinter import font as tkfont
 from tkinter import colorchooser, filedialog
+from desktop_ui import RoundedButton, enable_high_dpi
 
 try:
     from PIL import Image, ImageTk
@@ -11,7 +14,7 @@ except ImportError:
     Image = None
     ImageTk = None
 
-APP_VERSION = 'V1.0'
+APP_VERSION = 'V1.1'
 CONFIG_FILENAME = 'user_state.json'
 
 # ── Dark-themed dialog helpers ──────────────────────────────────────────────
@@ -32,26 +35,26 @@ def dark_messagebox(
 ) -> None:
     d = tk.Toplevel(parent)
     d.title(title)
-    d.configure(bg='#0d0d18')
+    d.configure(bg='#1c1c1e')
     d.resizable(False, False)
     d.attributes('-topmost', True)
     d.transient(parent)
 
-    body = tk.Frame(d, bg='#0d0d18')
+    body = tk.Frame(d, bg='#1c1c1e')
     body.pack(padx=28, pady=22)
 
-    accent = '#e05555' if error else '#6366f1'
+    accent = '#e05555' if error else '#0a84ff'
     tk.Frame(body, bg=accent, height=3).pack(fill='x', pady=(0, 14))
 
     tk.Label(
-        body, text=message, fg='#d0d0e0', bg='#0d0d18',
-        font=('Segoe UI', 11), justify='left', wraplength=440,
+        body, text=message, fg='#d0d0e0', bg='#1c1c1e',
+        font=('Microsoft YaHei UI', 11), justify='left', wraplength=440,
     ).pack(pady=(0, 16))
 
     btn = tk.Button(
         body, text=ok_text, command=d.destroy,
-        font=('Segoe UI', 10, 'bold'), fg='#ffffff', bg=accent,
-        activeforeground='#ffffff', activebackground='#818cf8',
+        font=('Microsoft YaHei UI', 10, 'bold'), fg='#ffffff', bg=accent,
+        activeforeground='#ffffff', activebackground='#409cff',
         relief='flat', padx=28, pady=7, cursor='hand2',
     )
     btn.pack()
@@ -70,25 +73,25 @@ def dark_askstring(
 ) -> str | None:
     d = tk.Toplevel(parent)
     d.title(title)
-    d.configure(bg='#0d0d18')
+    d.configure(bg='#1c1c1e')
     d.resizable(False, False)
     d.attributes('-topmost', True)
     d.transient(parent)
     result: list[str | None] = [None]
 
-    body = tk.Frame(d, bg='#0d0d18')
+    body = tk.Frame(d, bg='#1c1c1e')
     body.pack(padx=28, pady=22)
 
-    tk.Frame(body, bg='#6366f1', height=3).pack(fill='x', pady=(0, 14))
+    tk.Frame(body, bg='#0a84ff', height=3).pack(fill='x', pady=(0, 14))
 
     tk.Label(
-        body, text=prompt, fg='#c8c8e0', bg='#0d0d18', font=('Segoe UI', 11),
+        body, text=prompt, fg='#f5f5f7', bg='#1c1c1e', font=('Microsoft YaHei UI', 11),
     ).pack(anchor='w', pady=(0, 10))
 
     entry = tk.Entry(
-        body, font=('Segoe UI', 13), fg='#e0e0f0', bg='#1a1a28',
-        insertbackground='#e0e0f0', relief='flat', bd=0,
-        highlightthickness=1, highlightbackground='#2e2e48', highlightcolor='#6366f1',
+        body, font=('Microsoft YaHei UI', 13), fg='#f5f5f7', bg='#242426',
+        insertbackground='#f5f5f7', relief='flat', bd=0,
+        highlightthickness=1, highlightbackground='#38383a', highlightcolor='#0a84ff',
     )
     entry.insert(0, initialvalue)
     entry.pack(fill='x', ipady=7, pady=(0, 16))
@@ -103,18 +106,18 @@ def dark_askstring(
         result[0] = None
         d.destroy()
 
-    row = tk.Frame(body, bg='#0d0d18')
+    row = tk.Frame(body, bg='#1c1c1e')
     row.pack(fill='x')
     tk.Button(
         row, text=cancel_text, command=_cancel,
-        font=('Segoe UI', 10), fg='#a0a0b8', bg='#1a1a28',
-        activeforeground='#ffffff', activebackground='#282844',
+        font=('Microsoft YaHei UI', 10), fg='#a0a0b8', bg='#242426',
+        activeforeground='#ffffff', activebackground='#343436',
         relief='flat', padx=14, pady=6, cursor='hand2',
     ).pack(side='right', padx=(6, 0))
     tk.Button(
         row, text=ok_text, command=_ok,
-        font=('Segoe UI', 10, 'bold'), fg='#ffffff', bg='#6366f1',
-        activeforeground='#ffffff', activebackground='#818cf8',
+        font=('Microsoft YaHei UI', 10, 'bold'), fg='#ffffff', bg='#0a84ff',
+        activeforeground='#ffffff', activebackground='#409cff',
         relief='flat', padx=22, pady=6, cursor='hand2',
     ).pack(side='right')
 
@@ -134,25 +137,25 @@ def dark_askinteger(
 ) -> int | None:
     d = tk.Toplevel(parent)
     d.title(title)
-    d.configure(bg='#0d0d18')
+    d.configure(bg='#1c1c1e')
     d.resizable(False, False)
     d.attributes('-topmost', True)
     d.transient(parent)
     result: list[int | None] = [None]
 
-    body = tk.Frame(d, bg='#0d0d18')
+    body = tk.Frame(d, bg='#1c1c1e')
     body.pack(padx=28, pady=22)
 
-    tk.Frame(body, bg='#6366f1', height=3).pack(fill='x', pady=(0, 14))
+    tk.Frame(body, bg='#0a84ff', height=3).pack(fill='x', pady=(0, 14))
 
     tk.Label(
-        body, text=prompt, fg='#c8c8e0', bg='#0d0d18', font=('Segoe UI', 11),
+        body, text=prompt, fg='#f5f5f7', bg='#1c1c1e', font=('Microsoft YaHei UI', 11),
     ).pack(anchor='w', pady=(0, 10))
 
     entry = tk.Entry(
-        body, font=('Segoe UI', 13), fg='#e0e0f0', bg='#1a1a28',
-        insertbackground='#e0e0f0', relief='flat', bd=0,
-        highlightthickness=1, highlightbackground='#2e2e48', highlightcolor='#6366f1',
+        body, font=('Microsoft YaHei UI', 13), fg='#f5f5f7', bg='#242426',
+        insertbackground='#f5f5f7', relief='flat', bd=0,
+        highlightthickness=1, highlightbackground='#38383a', highlightcolor='#0a84ff',
     )
     entry.insert(0, str(initialvalue))
     entry.pack(fill='x', ipady=7, pady=(0, 6))
@@ -160,7 +163,7 @@ def dark_askinteger(
     entry.focus_set()
 
     error_lbl = tk.Label(
-        body, text='', fg='#e05555', bg='#0d0d18', font=('Segoe UI', 9),
+        body, text='', fg='#e05555', bg='#1c1c1e', font=('Microsoft YaHei UI', 9),
     )
     error_lbl.pack(anchor='w', pady=(0, 6))
 
@@ -184,18 +187,18 @@ def dark_askinteger(
         result[0] = None
         d.destroy()
 
-    row = tk.Frame(body, bg='#0d0d18')
+    row = tk.Frame(body, bg='#1c1c1e')
     row.pack(fill='x', pady=(6, 0))
     tk.Button(
         row, text=cancel_text, command=_cancel,
-        font=('Segoe UI', 10), fg='#a0a0b8', bg='#1a1a28',
-        activeforeground='#ffffff', activebackground='#282844',
+        font=('Microsoft YaHei UI', 10), fg='#a0a0b8', bg='#242426',
+        activeforeground='#ffffff', activebackground='#343436',
         relief='flat', padx=14, pady=6, cursor='hand2',
     ).pack(side='right', padx=(6, 0))
     tk.Button(
         row, text=ok_text, command=_ok,
-        font=('Segoe UI', 10, 'bold'), fg='#ffffff', bg='#6366f1',
-        activeforeground='#ffffff', activebackground='#818cf8',
+        font=('Microsoft YaHei UI', 10, 'bold'), fg='#ffffff', bg='#0a84ff',
+        activeforeground='#ffffff', activebackground='#409cff',
         relief='flat', padx=22, pady=6, cursor='hand2',
     ).pack(side='right')
 
@@ -214,26 +217,26 @@ def dark_asktext(
 ) -> str | None:
     d = tk.Toplevel(parent)
     d.title(title)
-    d.configure(bg='#0d0d18')
+    d.configure(bg='#1c1c1e')
     d.resizable(True, True)
     d.minsize(380, 240)
     d.attributes('-topmost', True)
     d.transient(parent)
     result: list[str | None] = [None]
 
-    body = tk.Frame(d, bg='#0d0d18')
+    body = tk.Frame(d, bg='#1c1c1e')
     body.pack(fill='both', expand=True, padx=28, pady=22)
 
-    tk.Frame(body, bg='#6366f1', height=3).pack(fill='x', pady=(0, 14))
+    tk.Frame(body, bg='#0a84ff', height=3).pack(fill='x', pady=(0, 14))
 
     tk.Label(
-        body, text=prompt, fg='#c8c8e0', bg='#0d0d18', font=('Segoe UI', 11),
+        body, text=prompt, fg='#f5f5f7', bg='#1c1c1e', font=('Microsoft YaHei UI', 11),
     ).pack(anchor='w', pady=(0, 10))
 
     text_widget = tk.Text(
-        body, font=('Segoe UI', 13), fg='#e0e0f0', bg='#1a1a28',
-        insertbackground='#e0e0f0', relief='flat', bd=0,
-        highlightthickness=1, highlightbackground='#2e2e48', highlightcolor='#6366f1',
+        body, font=('Microsoft YaHei UI', 13), fg='#f5f5f7', bg='#242426',
+        insertbackground='#f5f5f7', relief='flat', bd=0,
+        highlightthickness=1, highlightbackground='#38383a', highlightcolor='#0a84ff',
         wrap='word', height=5,
     )
     text_widget.insert('1.0', initialvalue)
@@ -248,18 +251,18 @@ def dark_asktext(
         result[0] = None
         d.destroy()
 
-    row = tk.Frame(body, bg='#0d0d18')
+    row = tk.Frame(body, bg='#1c1c1e')
     row.pack(fill='x')
     tk.Button(
         row, text=cancel_text, command=_cancel,
-        font=('Segoe UI', 10), fg='#a0a0b8', bg='#1a1a28',
-        activeforeground='#ffffff', activebackground='#282844',
+        font=('Microsoft YaHei UI', 10), fg='#a0a0b8', bg='#242426',
+        activeforeground='#ffffff', activebackground='#343436',
         relief='flat', padx=14, pady=6, cursor='hand2',
     ).pack(side='right', padx=(6, 0))
     tk.Button(
         row, text=ok_text, command=_ok,
-        font=('Segoe UI', 10, 'bold'), fg='#ffffff', bg='#6366f1',
-        activeforeground='#ffffff', activebackground='#818cf8',
+        font=('Microsoft YaHei UI', 10, 'bold'), fg='#ffffff', bg='#0a84ff',
+        activeforeground='#ffffff', activebackground='#409cff',
         relief='flat', padx=22, pady=6, cursor='hand2',
     ).pack(side='right')
 
@@ -273,15 +276,16 @@ def dark_asktext(
 
 
 class FullscreenClockApp:
-    def __init__(self, root: tk.Tk) -> None:
+    def __init__(self, root: tk.Tk, *, preview: bool = False) -> None:
         self.root = root
+        self.preview = preview
         self.lang = 'zh'
         self.root.title(self.app_title())
         self.root.geometry('1280x720')
         self.root.minsize(900, 560)
         self.root.attributes('-fullscreen', False)
         self.is_fullscreen = False
-        self.root.configure(bg='#080811')
+        self.root.configure(bg='#101012')
 
         self.running = True
         self.paused = False
@@ -293,24 +297,27 @@ class FullscreenClockApp:
         self.paused_duration = 0
         self.clock_offset_seconds = 0
 
-        self.custom_text = '全屏桌面时钟'
+        self.custom_text = '专注此刻'
         self.text_color = '#FFFFFF'
-        self.desc_color = '#9494b8'
-        self.time_font_size = 120
-        self.text_font_size = 32
+        self.desc_color = '#98989d'
+        self.time_font_size = 104
+        self.text_font_size = 14
 
         self.bg_path = None
-        self.bg_color = '#080811'
+        self.bg_color = '#101012'
         self.bg_photo = None
         self.bg_scale_percent = 100
         self._bg_pil_image = None
         self._bg_pil_path = None
-        self.time_font_family = 'Segoe UI'
+        self.time_font_family = 'Segoe UI Light'
         self.time_bold = False
-        self.time_shadow = True
-        self.text_font_family = 'Segoe UI'
+        self.time_shadow = False
+        self.text_font_family = 'Microsoft YaHei UI'
         self.text_bold = False
-        self.load_user_state()
+        if not preview:
+            self.load_user_state()
+        self.root.title(self.app_title())
+        self.root.protocol('WM_DELETE_WINDOW', self.quit_app)
 
         self.style_panel = None
         self.time_size_scale = None
@@ -364,38 +371,44 @@ class FullscreenClockApp:
             28,
             24,
             text=self.version_text(),
-            fill='#5a5a7a',
-            font=('Segoe UI', 13),
+            fill='#98989d',
+            font=('Microsoft YaHei UI', 13),
             anchor='nw',
         )
+        self.date_item = self.canvas.create_text(
+            0, 0, fill='#98989d', font=('Microsoft YaHei UI', 12), anchor='center')
+        self.mode_item = self.canvas.create_text(
+            0, 0, fill='#f5f5f7', font=('Microsoft YaHei UI', 11, 'bold'), anchor='center')
+        self.hint_item = self.canvas.create_text(
+            0, 0, fill='#86868b', font=('Microsoft YaHei UI', 10), anchor='center')
 
         # Frosted-glass toolbar: translucent-like border + dark inner panel.
         self.controls_container = tk.Frame(
             self.root,
-            bg='#2e2e48',
+            bg='#101012',
             bd=0,
             highlightthickness=0,
         )
         self.controls_container_inner = tk.Frame(
             self.controls_container,
-            bg='#14141e',
+            bg='#101012',
             bd=0,
             highlightthickness=0,
         )
         self.controls_container_inner.pack(padx=1, pady=1)
-        self.controls = tk.Frame(self.controls_container_inner, bg='#14141e', bd=0, highlightthickness=0)
+        self.controls = tk.Frame(self.controls_container_inner, bg='#101012', bd=0, highlightthickness=0)
         self.controls.pack(padx=4, pady=3)
-        self.controls_container.place(relx=0.5, rely=1.0, anchor='s', y=-16)
+        self.controls_container.place(relx=0.5, rely=1.0, anchor='s', y=-30)
         self._toolbar_target_y = -16
         self.arrow_button = tk.Button(
             self.root,
             text='▲',
             command=lambda: self.set_toolbar_visible(True),
-            font=('Segoe UI', 10),
+            font=('Microsoft YaHei UI', 10),
             fg='#b0b0c8',
-            bg='#14141e',
+            bg='#101012',
             activeforeground='#ffffff',
-            activebackground='#282844',
+            activebackground='#343436',
             relief='flat',
             borderwidth=0,
             padx=12,
@@ -413,6 +426,8 @@ class FullscreenClockApp:
         self.update_ui()
 
     def app_title(self) -> str:
+        if self.preview:
+            return f'Clock · 外观预览 {APP_VERSION}'
         if self.lang == 'en':
             return f'Fullscreen Desktop Clock {APP_VERSION}'
         return f'全屏桌面时钟 {APP_VERSION}'
@@ -438,7 +453,8 @@ class FullscreenClockApp:
             'desc_color': '文字颜色',
             'mode': '模式',
             'set_time': '设时间',
-            'style': '样式',
+            'style': '外观',
+            'minimal': '恢复极简外观',
             'reset': '重置',
             'pause_resume': '暂停/继续',
             'fullscreen': '全屏',
@@ -446,8 +462,8 @@ class FullscreenClockApp:
             'hide_bar': '隐藏栏',
             'quit': '退出',
             'lang_switch': 'EN',
-            'style_title': '样式滑块',
-            'style_header': '字号 / 字体颜色(RGB) / 背景缩放',
+            'style_title': '外观',
+            'style_header': '让时钟更合你意',
             'time_size': '时间字号',
             'text_size': '文字字号',
             'bg_scale': '背景缩放(%)',
@@ -509,7 +525,8 @@ class FullscreenClockApp:
             'desc_color': 'Text Clr',
             'mode': 'Mode',
             'set_time': 'Set Time',
-            'style': 'Style',
+            'style': 'Appearance',
+            'minimal': 'Restore minimal appearance',
             'reset': 'Reset',
             'pause_resume': 'Pause/Resume',
             'fullscreen': 'Fullscreen',
@@ -569,55 +586,92 @@ class FullscreenClockApp:
         return table[key]
 
     def build_controls(self) -> None:
+        self._controls_key = None
         for widget in self.controls.winfo_children():
             widget.destroy()
-
-        self.mode_label = tk.Label(
-            self.controls,
-            text=f"{self.t('mode_prefix')}: {self.t('mode_clock')}",
-            font=('Segoe UI', 10, 'bold'),
-            fg='#d8d8f0',
-            bg='#14141e',
-            padx=8,
-            pady=4,
-        )
-        self.mode_label.grid(row=0, column=0, padx=(2, 6))
-
-        items = [
-            (self.t('help'), self.show_help),
-            (self.t('bg_image'), self.select_background_image),
-            (self.t('bg_color'), self.select_background_color),
-            (self.t('text'), self.edit_custom_text),
-            (self.t('desc_color'), self.edit_desc_color),
-            (self.t('mode'), self.switch_mode),
-            (self.t('set_time'), self.set_time_value),
-            (self.t('style'), self.open_style_panel),
-            (self.t('reset'), self.reset_mode_timer),
-            (self.t('pause_resume'), self.toggle_pause),
-            (self.t('fullscreen'), self.toggle_fullscreen),
-            (self.t('hide_bar'), lambda: self.set_toolbar_visible(False)),
-            (self.t('lang_switch'), self.toggle_language),
-            (self.t('quit'), self.quit_app),
-        ]
         self._toolbar_buttons.clear()
-        for i, (label, cmd) in enumerate(items):
-            btn = tk.Button(
-                self.controls,
-                text=label,
-                command=cmd,
-                font=('Segoe UI', 10),
-                fg='#c8c8e0',
-                bg='#1a1a28',
-                activeforeground='#ffffff',
-                activebackground='#282844',
-                relief='flat',
-                borderwidth=0,
-                padx=10,
-                pady=4,
-                cursor='hand2',
-            )
-            btn.grid(row=0, column=i + 1, padx=1)
+        self._mode_buttons = {}
+        if hasattr(self, '_mode_strip'):
+            self._mode_strip.destroy()
+        modes = tk.Frame(self.root, bg='#101012')
+        self._mode_strip = modes
+        modes.place(relx=0.5, y=38, anchor='n')
+        for mode in ('clock', 'countup', 'countdown'):
+            btn = self._button(modes, self.t('mode_' + mode),
+                               lambda value=mode: self.set_mode(value))
+            btn.pack(side='left', padx=3)
+            self._mode_buttons[mode] = btn
+
+        row = tk.Frame(self.controls, bg='#101012')
+        row.pack(padx=12, pady=(0, 10))
+        for key, command in [('set_time', self.set_time_value),
+                             ('reset', self.reset_mode_timer),
+                             ('pause_resume', self.toggle_pause),
+                             ('style', self.open_style_panel),
+                             ('fullscreen', self.toggle_fullscreen)]:
+            btn = self._button(row, self.t(key), command)
+            btn.pack(side='left', padx=3)
             self._toolbar_buttons.append(btn)
+            if key == 'fullscreen':
+                self._fullscreen_button = btn
+            elif key == 'pause_resume':
+                self._pause_button = btn
+            elif key == 'reset':
+                self._reset_button = btn
+        menu_button = self._button(row, '•••', lambda: menu.tk_popup(
+            menu_button.winfo_rootx(), menu_button.winfo_rooty() - menu.winfo_reqheight()))
+        menu_button.pack(side='left', padx=3)
+        menu = tk.Menu(menu_button, tearoff=False, bg='#101012', fg='#f5f5f7',
+                       activebackground='#3a3a3c', activeforeground='white')
+        for key, command in [('bg_image', self.select_background_image),
+                             ('bg_color', self.select_background_color),
+                             ('minimal', self.restore_minimal_appearance),
+                             ('text', self.edit_custom_text),
+                             ('desc_color', self.edit_desc_color),
+                             ('lang_switch', self.toggle_language),
+                             ('hide_bar', lambda: self.set_toolbar_visible(False)),
+                             ('help', self.show_help), ('quit', self.quit_app)]:
+            menu.add_command(label=self.t(key), command=command)
+        self._update_fullscreen_btn()
+        self._refresh_controls()
+
+    def restore_minimal_appearance(self) -> None:
+        if self.style_panel and self.style_panel.winfo_exists():
+            self.style_panel.tk.call(self.style_panel.protocol('WM_DELETE_WINDOW'))
+        self.bg_path = None
+        self.bg_color = '#101012'
+        self.text_color = '#f5f5f7'
+        self.desc_color = '#98989d'
+        self.time_font_family = 'Segoe UI Light'
+        self.text_font_family = 'Microsoft YaHei UI'
+        self.time_font_size, self.text_font_size = 104, 14
+        self.time_bold = self.text_bold = self.time_shadow = False
+        self.bg_scale_percent = 100
+        self._bg_pil_image = self._bg_pil_path = None
+        self.apply_time_font()
+        self.redraw_background()
+        self.save_user_state()
+
+    @staticmethod
+    def _button(parent, text, command):
+        return RoundedButton(
+            parent, text, command, surface=parent.cget('bg'),
+            background='#242426', foreground='#f5f5f7',
+            hover='#343436', disabled='#636366', font=('Microsoft YaHei UI', 10))
+
+    def _refresh_controls(self) -> None:
+        key = (self.mode, self.paused, self.lang)
+        if key == getattr(self, '_controls_key', None):
+            return
+        self._controls_key = key
+        for mode, button in self._mode_buttons.items():
+            button.configure(bg='#3a3a3c' if mode == self.mode else '#101012',
+                             fg='#f5f5f7' if mode == self.mode else '#98989d')
+        state = 'disabled' if self.mode == 'clock' else 'normal'
+        self._pause_button.configure(state=state, text=(
+            ('继续' if self.paused else '暂停') if self.lang == 'zh'
+            else ('Resume' if self.paused else 'Pause')))
+        self._reset_button.configure(state=state)
 
     def toggle_language(self) -> None:
         self.lang = 'en' if self.lang == 'zh' else 'zh'
@@ -625,18 +679,10 @@ class FullscreenClockApp:
         self._last_status_key = None
         self._last_mode_label_text = None
         if self.style_panel and self.style_panel.winfo_exists():
-            self.style_panel.destroy()
-            self.style_panel = None
+            self.style_panel.tk.call(self.style_panel.protocol('WM_DELETE_WINDOW'))
 
-        toolbar_keys = [
-            'help', 'bg_image', 'bg_color', 'text', 'desc_color', 'mode', 'set_time',
-            'style', 'reset', 'pause_resume', 'fullscreen', 'hide_bar', 'lang_switch', 'quit',
-        ]
-        for btn, key in zip(self._toolbar_buttons, toolbar_keys):
-            if key == 'fullscreen':
-                continue  # handled by _update_fullscreen_btn
-            btn.configure(text=self.t(key))
-        self._update_fullscreen_btn()
+        self.build_controls()
+        self.save_user_state()
 
         if self.mode_label is not None:
             _, mode_text = self.get_display_time()
@@ -646,6 +692,10 @@ class FullscreenClockApp:
 
     def set_toolbar_visible(self, visible: bool) -> None:
         self.toolbar_visible = visible
+        if visible:
+            self._mode_strip.place(relx=0.5, y=38, anchor='n')
+        else:
+            self._mode_strip.place_forget()
         if hasattr(self, '_toolbar_anim_id') and self._toolbar_anim_id:
             self.root.after_cancel(self._toolbar_anim_id)
             self._toolbar_anim_id = None
@@ -728,8 +778,8 @@ class FullscreenClockApp:
         self._update_fullscreen_btn()
 
     def _update_fullscreen_btn(self) -> None:
-        if self._toolbar_buttons and len(self._toolbar_buttons) > 10:
-            btn = self._toolbar_buttons[10]
+        if hasattr(self, '_fullscreen_button'):
+            btn = self._fullscreen_button
             if self.is_fullscreen:
                 btn.configure(text=self.t('exit_fullscreen'))
             else:
@@ -737,6 +787,11 @@ class FullscreenClockApp:
 
     def quit_app(self) -> None:
         self.running = False
+        for name in ('_tick_id', '_resize_after_id', '_save_after_id',
+                     '_background_after_id', '_toolbar_anim_id'):
+            job = getattr(self, name, None)
+            if job:
+                self.root.after_cancel(job)
         self.save_user_state()
         self.root.destroy()
 
@@ -755,6 +810,20 @@ class FullscreenClockApp:
         try:
             with open(path, 'r', encoding='utf-8') as f:
                 data = json.load(f)
+            if not isinstance(data, dict):
+                return
+            for key in ('text_color', 'desc_color', 'bg_color'):
+                value = data.get(key)
+                if isinstance(value, str) and re.fullmatch(r'#[0-9a-fA-F]{6}', value):
+                    setattr(self, key, value)
+            for key, low, high in (('time_font_size', 24, 240),
+                                   ('text_font_size', 12, 120),
+                                   ('bg_scale_percent', 20, 300)):
+                value = data.get(key)
+                if type(value) is int:
+                    setattr(self, key, max(low, min(high, value)))
+            if data.get('lang') in ('zh', 'en'):
+                self.lang = data['lang']
             text = data.get('custom_text')
             image_path = data.get('bg_path')
             if isinstance(text, str):
@@ -771,16 +840,26 @@ class FullscreenClockApp:
                 self.text_font_family = data['text_font_family']
             if isinstance(data.get('text_bold'), bool):
                 self.text_bold = data['text_bold']
-            if isinstance(data.get('desc_color'), str) and data['desc_color'].startswith('#'):
-                self.desc_color = data['desc_color']
         except Exception as e:
             print(f"[Full-Screen-Clock] WARNING: Failed to load user_state.json: {e}",
                   file=sys.__stdout__ if sys.__stdout__ else sys.stderr)
             return
 
     def save_user_state(self) -> None:
+        pending_save = getattr(self, '_save_after_id', None)
+        if pending_save:
+            self.root.after_cancel(pending_save)
+        self._save_after_id = None
+        if self.preview:
+            return
         path = self.state_path()
         data = {
+            'lang': self.lang,
+            'text_color': self.text_color,
+            'bg_color': self.bg_color,
+            'time_font_size': self.time_font_size,
+            'text_font_size': self.text_font_size,
+            'bg_scale_percent': self.bg_scale_percent,
             'custom_text': self.custom_text,
             'bg_path': self.bg_path,
             'time_font_family': self.time_font_family,
@@ -791,32 +870,30 @@ class FullscreenClockApp:
             'desc_color': self.desc_color,
         }
         try:
-            with open(path, 'w', encoding='utf-8') as f:
+            with open(path + '.tmp', 'w', encoding='utf-8') as f:
                 json.dump(data, f, ensure_ascii=False, indent=2)
+            os.replace(path + '.tmp', path)
         except Exception:
             return
 
     def set_mode(self, mode: str) -> None:
+        if mode not in ('clock', 'countup', 'countdown'):
+            raise ValueError(f'Unknown mode: {mode}')
+        seconds = None
+        if mode == 'countdown':
+            seconds = dark_askinteger(self.root, self.t('mode_countdown'),
+                self.t('dialog_countdown_prompt'), minvalue=1,
+                initialvalue=str(self.countdown_total or 1500),
+                ok_text=self.t('dialog_ok'), cancel_text=self.t('dialog_cancel'))
+            if seconds is None:
+                return
         self.mode = mode
         self.paused = False
         self.paused_duration = 0
         self.pause_started_at = None
-
-        if mode == 'countdown':
-            seconds = dark_askinteger(self.root, self.t('mode_countdown'),
-                                       self.t('dialog_countdown_prompt'),
-                                       minvalue=1, ok_text=self.t('dialog_ok'),
-                                       cancel_text=self.t('dialog_cancel'))
-            if seconds is None:
-                self.mode = 'clock'
-                self.count_start = None
-                return
+        if seconds is not None:
             self.countdown_total = seconds
-            self.count_start = time.time()
-        elif mode == 'countup':
-            self.count_start = time.time()
-        else:
-            self.count_start = None
+        self.count_start = time.monotonic() if mode != 'clock' else None
 
     def switch_mode(self) -> None:
         if self.mode == 'clock':
@@ -858,7 +935,7 @@ class FullscreenClockApp:
                                        cancel_text=self.t('dialog_cancel'))
             if seconds is None:
                 return
-            self.count_start = time.time() - seconds
+            self.count_start = time.monotonic() - seconds
             self.paused = False
             self.paused_duration = 0
             self.pause_started_at = None
@@ -871,7 +948,7 @@ class FullscreenClockApp:
         if seconds is None:
             return
         self.countdown_total = seconds
-        self.count_start = time.time()
+        self.count_start = time.monotonic()
         self.paused = False
         self.paused_duration = 0
         self.pause_started_at = None
@@ -884,14 +961,38 @@ class FullscreenClockApp:
 
         panel = tk.Toplevel(self.root)
         panel.title(self.t('style_title'))
-        panel.geometry('420x580')
-        panel.resizable(False, False)
-        panel.configure(bg='#0d0d18')
+        panel.geometry('460x650')
+        panel.minsize(420, 400)
+        panel.resizable(True, True)
+        panel.configure(bg='#1c1c1e')
         panel.attributes('-topmost', True)
 
         self.style_panel = panel
+        window = panel
 
-        header = tk.Label(panel, text=self.t('style_header'), fg='#e0e0f0', bg='#0d0d18', font=('Segoe UI', 12, 'bold'))
+        def _on_style_panel_close() -> None:
+            self._style_swatch = None
+            self.style_panel = None
+            for name in ('time_size_scale', 'text_size_scale', 'bg_size_scale',
+                         'r_scale', 'g_scale', 'b_scale', '_font_var', '_bold_var',
+                         '_shadow_var', '_text_font_var', '_text_bold_var'):
+                setattr(self, name, None)
+            window.destroy()
+
+        window.protocol('WM_DELETE_WINDOW', _on_style_panel_close)
+        window.bind('<Escape>', lambda _event: _on_style_panel_close())
+        scroll = tk.Canvas(window, bg='#1c1c1e', highlightthickness=0)
+        scrollbar = tk.Scrollbar(window, orient='vertical', command=scroll.yview)
+        scrollbar.pack(side='right', fill='y')
+        scroll.pack(side='left', fill='both', expand=True)
+        scroll.configure(yscrollcommand=scrollbar.set)
+        panel = tk.Frame(scroll, bg='#1c1c1e')
+        content = scroll.create_window(0, 0, window=panel, anchor='nw')
+        panel.bind('<Configure>', lambda _e: scroll.configure(scrollregion=scroll.bbox('all')))
+        scroll.bind('<Configure>', lambda e: scroll.itemconfigure(content, width=e.width))
+        window.bind('<MouseWheel>', lambda e: scroll.yview_scroll(-int(e.delta / 120), 'units'))
+
+        header = tk.Label(panel, text=self.t('style_header'), fg='#f5f5f7', bg='#1c1c1e', font=('Microsoft YaHei UI', 12, 'bold'))
         header.pack(anchor='w', padx=16, pady=(14, 8))
 
         self.time_size_scale = self._create_scale(panel, self.t('time_size'), 24, 240, self.time_font_size, self._apply_style)
@@ -899,23 +1000,23 @@ class FullscreenClockApp:
         self.bg_size_scale = self._create_scale(panel, self.t('bg_scale'), 20, 300, self.bg_scale_percent, self._apply_style)
 
         # ── Font family ──
-        tk.Label(panel, text=self.t('time_font_label'), fg='#c8c8e0', bg='#0d0d18',
-                 font=('Segoe UI', 10)).pack(anchor='w', padx=16, pady=(8, 4))
+        tk.Label(panel, text=self.t('time_font_label'), fg='#f5f5f7', bg='#1c1c1e',
+                 font=('Microsoft YaHei UI', 10)).pack(anchor='w', padx=16, pady=(8, 4))
 
-        fonts_row = tk.Frame(panel, bg='#0d0d18')
+        fonts_row = tk.Frame(panel, bg='#1c1c1e')
         fonts_row.pack(fill='x', padx=16, pady=(0, 4))
-        available_fonts = ['Segoe UI', 'Microsoft YaHei', 'Consolas', 'Cascadia Mono',
+        available_fonts = ['Segoe UI Light', 'Segoe UI', 'Microsoft YaHei UI', 'Consolas', 'Cascadia Mono',
                            'Arial', 'Georgia', 'Times New Roman', 'Impact', 'Courier New']
         self._font_var = tk.StringVar(value=self.time_font_family)
         mb = tk.Menubutton(fonts_row, textvariable=self._font_var,
-                           font=('Segoe UI', 10), fg='#e0e0f0', bg='#1a1a28',
-                           activeforeground='#ffffff', activebackground='#282844',
+                           font=('Microsoft YaHei UI', 10), fg='#f5f5f7', bg='#242426',
+                           activeforeground='#ffffff', activebackground='#343436',
                            relief='flat', padx=10, pady=5, cursor='hand2',
                            direction='below', indicatoron=True)
         mb.pack(side='left')
-        font_menu = tk.Menu(mb, tearoff=0, font=('Segoe UI', 10),
-                            bg='#1a1a28', fg='#e0e0f0',
-                            activebackground='#282844', activeforeground='#ffffff')
+        font_menu = tk.Menu(mb, tearoff=0, font=('Microsoft YaHei UI', 10),
+                            bg='#242426', fg='#f5f5f7',
+                            activebackground='#343436', activeforeground='#ffffff')
         for fn in available_fonts:
             font_menu.add_command(
                 label=fn,
@@ -924,15 +1025,15 @@ class FullscreenClockApp:
         mb.configure(menu=font_menu)
 
         # ── Bold / Shadow toggles ──
-        toggles_row = tk.Frame(panel, bg='#0d0d18')
+        toggles_row = tk.Frame(panel, bg='#1c1c1e')
         toggles_row.pack(fill='x', padx=16, pady=(6, 0))
 
         self._bold_var = tk.BooleanVar(value=self.time_bold)
         tk.Checkbutton(
             toggles_row, text=self.t('time_bold_label'), variable=self._bold_var,
             command=self._apply_style,
-            font=('Segoe UI', 10), fg='#c8c8e0', bg='#0d0d18',
-            selectcolor='#1a1a28', activebackground='#0d0d18',
+            font=('Microsoft YaHei UI', 10), fg='#f5f5f7', bg='#1c1c1e',
+            selectcolor='#242426', activebackground='#1c1c1e',
             activeforeground='#ffffff',
         ).pack(side='left', padx=(0, 20))
 
@@ -940,29 +1041,29 @@ class FullscreenClockApp:
         tk.Checkbutton(
             toggles_row, text=self.t('time_shadow_label'), variable=self._shadow_var,
             command=self._apply_style,
-            font=('Segoe UI', 10), fg='#c8c8e0', bg='#0d0d18',
-            selectcolor='#1a1a28', activebackground='#0d0d18',
+            font=('Microsoft YaHei UI', 10), fg='#f5f5f7', bg='#1c1c1e',
+            selectcolor='#242426', activebackground='#1c1c1e',
             activeforeground='#ffffff',
         ).pack(side='left')
 
         # ── Text font & weight ──
-        tk.Label(panel, text=self.t('text_font_label'), fg='#c8c8e0', bg='#0d0d18',
-                 font=('Segoe UI', 10)).pack(anchor='w', padx=16, pady=(14, 4))
+        tk.Label(panel, text=self.t('text_font_label'), fg='#f5f5f7', bg='#1c1c1e',
+                 font=('Microsoft YaHei UI', 10)).pack(anchor='w', padx=16, pady=(14, 4))
 
-        text_fonts_row = tk.Frame(panel, bg='#0d0d18')
+        text_fonts_row = tk.Frame(panel, bg='#1c1c1e')
         text_fonts_row.pack(fill='x', padx=16, pady=(0, 4))
         available_text_fonts = ['Segoe UI', 'Microsoft YaHei', 'Consolas', 'Cascadia Mono',
                                 'Arial', 'Georgia', 'Times New Roman', 'Impact', 'Courier New']
         self._text_font_var = tk.StringVar(value=self.text_font_family)
         text_mb = tk.Menubutton(text_fonts_row, textvariable=self._text_font_var,
-                                font=('Segoe UI', 10), fg='#e0e0f0', bg='#1a1a28',
-                                activeforeground='#ffffff', activebackground='#282844',
+                                font=('Microsoft YaHei UI', 10), fg='#f5f5f7', bg='#242426',
+                                activeforeground='#ffffff', activebackground='#343436',
                                 relief='flat', padx=10, pady=5, cursor='hand2',
                                 direction='below', indicatoron=True)
         text_mb.pack(side='left')
-        text_font_menu = tk.Menu(text_mb, tearoff=0, font=('Segoe UI', 10),
-                                 bg='#1a1a28', fg='#e0e0f0',
-                                 activebackground='#282844', activeforeground='#ffffff')
+        text_font_menu = tk.Menu(text_mb, tearoff=0, font=('Microsoft YaHei UI', 10),
+                                 bg='#242426', fg='#f5f5f7',
+                                 activebackground='#343436', activeforeground='#ffffff')
         for fn in available_text_fonts:
             text_font_menu.add_command(
                 label=fn,
@@ -974,8 +1075,8 @@ class FullscreenClockApp:
         tk.Checkbutton(
             text_fonts_row, text=self.t('text_bold_label'), variable=self._text_bold_var,
             command=self._apply_style,
-            font=('Segoe UI', 10), fg='#c8c8e0', bg='#0d0d18',
-            selectcolor='#1a1a28', activebackground='#0d0d18',
+            font=('Microsoft YaHei UI', 10), fg='#f5f5f7', bg='#1c1c1e',
+            selectcolor='#242426', activebackground='#1c1c1e',
             activeforeground='#ffffff',
         ).pack(side='left', padx=(12, 0))
 
@@ -986,9 +1087,9 @@ class FullscreenClockApp:
         self.b_scale = self._create_scale(panel, 'B', 0, 255, b, self._apply_style)
 
         # ── Color preview ──
-        tk.Label(panel, text=self.t('color_preview'), fg='#a0a0b8', bg='#0d0d18',
-                 font=('Segoe UI', 10)).pack(anchor='w', padx=16, pady=(10, 4))
-        swatch_frame = tk.Frame(panel, bg='#1a1a28', bd=0, highlightthickness=0)
+        tk.Label(panel, text=self.t('color_preview'), fg='#a0a0b8', bg='#1c1c1e',
+                 font=('Microsoft YaHei UI', 10)).pack(anchor='w', padx=16, pady=(10, 4))
+        swatch_frame = tk.Frame(panel, bg='#242426', bd=0, highlightthickness=0)
         swatch_frame.pack(anchor='w', padx=16, pady=(0, 8))
         swatch = tk.Label(swatch_frame, text='        ', bg=self.text_color, relief='flat', padx=8, pady=6)
         swatch.pack(padx=2, pady=2)
@@ -996,35 +1097,23 @@ class FullscreenClockApp:
         self._style_swatch = swatch
         self._apply_style()
 
-        btn_row = tk.Frame(panel, bg='#0d0d18')
+        btn_row = tk.Frame(panel, bg='#1c1c1e')
         btn_row.pack(fill='x', padx=12, pady=(4, 12))
 
         tk.Button(
             btn_row,
             text=self.t('close'),
             command=_on_style_panel_close,
-            font=('Segoe UI', 10),
-            fg='#c8c8e0',
-            bg='#1a1a28',
+            font=('Microsoft YaHei UI', 10),
+            fg='#f5f5f7',
+            bg='#242426',
             activeforeground='#ffffff',
-            activebackground='#282844',
+            activebackground='#343436',
             relief='flat',
             padx=14,
             pady=5,
         ).pack(side='right', padx=4)
 
-        def _on_style_panel_close() -> None:
-            self._style_swatch = None
-            self._font_var = None
-            self._bold_var = None
-            self._shadow_var = None
-            self._text_font_var = None
-            self._text_bold_var = None
-            self.style_panel = None
-            if panel.winfo_exists():
-                panel.destroy()
-
-        panel.protocol('WM_DELETE_WINDOW', _on_style_panel_close)
 
     def _create_scale(
         self,
@@ -1035,16 +1124,16 @@ class FullscreenClockApp:
         value: int,
         on_change,
     ) -> tk.Scale:
-        row = tk.Frame(parent, bg='#0d0d18')
+        row = tk.Frame(parent, bg='#1c1c1e')
         row.pack(fill='x', padx=12, pady=3)
 
-        top = tk.Frame(row, bg='#0d0d18')
+        top = tk.Frame(row, bg='#1c1c1e')
         top.pack(fill='x', padx=4)
-        tk.Label(top, text=label, fg='#c8c8e0', bg='#0d0d18', font=('Segoe UI', 10)).pack(side='left')
+        tk.Label(top, text=label, fg='#f5f5f7', bg='#1c1c1e', font=('Microsoft YaHei UI', 10)).pack(side='left')
 
         entry = tk.Entry(
-            top, width=6, justify='center', font=('Segoe UI', 9),
-            fg='#e0e0f0', bg='#1a1a28', insertbackground='#e0e0f0',
+            top, width=6, justify='center', font=('Microsoft YaHei UI', 9),
+            fg='#f5f5f7', bg='#242426', insertbackground='#f5f5f7',
             relief='flat', bd=0, highlightthickness=0,
         )
         entry.pack(side='right')
@@ -1054,12 +1143,17 @@ class FullscreenClockApp:
             from_=start,
             to=end,
             orient='horizontal',
-            showvalue=True,
-            fg='#e0e0f0',
-            bg='#0d0d18',
+            showvalue=False,
+            relief='flat',
+            bd=0,
+            sliderrelief='flat',
+            sliderlength=22,
+            width=5,
+            fg='#f5f5f7',
+            bg='#1c1c1e',
             highlightthickness=0,
-            troughcolor='#1a1a28',
-            activebackground='#3a3a55',
+            troughcolor='#242426',
+            activebackground='#0a84ff',
             length=370,
         )
         scale.set(value)
@@ -1095,6 +1189,7 @@ class FullscreenClockApp:
             return
         self.time_font_size = int(self.time_size_scale.get())
         self.text_font_size = int(self.text_size_scale.get())
+        previous_scale = self.bg_scale_percent
         self.bg_scale_percent = int(self.bg_size_scale.get())
         self.text_color = self.rgb_to_hex(int(self.r_scale.get()), int(self.g_scale.get()), int(self.b_scale.get()))
 
@@ -1113,8 +1208,17 @@ class FullscreenClockApp:
         if hasattr(self, '_style_swatch') and self._style_swatch is not None:
             self._style_swatch.configure(bg=self.text_color)
         self.apply_time_font()
+        if previous_scale != self.bg_scale_percent:
+            if getattr(self, '_background_after_id', None):
+                self.root.after_cancel(self._background_after_id)
+            self._background_after_id = self.root.after(120, self._flush_background)
+        if getattr(self, '_save_after_id', None):
+            self.root.after_cancel(self._save_after_id)
+        self._save_after_id = self.root.after(300, self.save_user_state)
+
+    def _flush_background(self) -> None:
+        self._background_after_id = None
         self.redraw_background()
-        self.save_user_state()
 
     def _time_font(self) -> tuple:
         weight = 'bold' if self.time_bold else 'normal'
@@ -1130,10 +1234,11 @@ class FullscreenClockApp:
         self.canvas.itemconfigure(self.time_shadow_item, font=time_font, state=state)
         self.canvas.itemconfigure(self.time_item, font=time_font)
         self.canvas.itemconfigure(self.desc_item, font=self._desc_font())
+        self.position_elements()
 
     def reset_mode_timer(self) -> None:
         if self.mode in ('countup', 'countdown'):
-            self.count_start = time.time()
+            self.count_start = time.monotonic()
             self.paused = False
             self.paused_duration = 0
             self.pause_started_at = None
@@ -1144,11 +1249,11 @@ class FullscreenClockApp:
 
         if not self.paused:
             self.paused = True
-            self.pause_started_at = time.time()
+            self.pause_started_at = time.monotonic()
         else:
             self.paused = False
             if self.pause_started_at is not None:
-                self.paused_duration += time.time() - self.pause_started_at
+                self.paused_duration += time.monotonic() - self.pause_started_at
             self.pause_started_at = None
 
     def on_resize(self, _event=None) -> None:
@@ -1224,6 +1329,7 @@ class FullscreenClockApp:
         width = max(self.root.winfo_width(), 1)
         height = max(self.root.winfo_height(), 1)
 
+        self.bg_photo = None
         self.canvas.configure(bg=self.bg_color)
         self.canvas.delete('bg')
 
@@ -1232,7 +1338,8 @@ class FullscreenClockApp:
                 if Image is not None:
                     # ── Cache PIL image to avoid disk I/O on every resize ──
                     if self._bg_pil_image is None or self._bg_pil_path != self.bg_path:
-                        self._bg_pil_image = Image.open(self.bg_path)
+                        with Image.open(self.bg_path) as source:
+                            self._bg_pil_image = source.convert('RGB')
                         self._bg_pil_path = self.bg_path
                     img = self._bg_pil_image
                     src_w, src_h = img.size
@@ -1281,7 +1388,7 @@ class FullscreenClockApp:
     @staticmethod
     def hex_to_rgb(color: str) -> tuple[int, int, int]:
         color = color.lstrip('#')
-        if len(color) != 6:
+        if not re.fullmatch(r'[0-9a-fA-F]{6}', color):
             return 255, 255, 255
         return int(color[0:2], 16), int(color[2:4], 16), int(color[4:6], 16)
 
@@ -1295,13 +1402,13 @@ class FullscreenClockApp:
             return time.strftime('%H:%M:%S', time.localtime(ts)), self.t('mode_clock')
 
         if self.count_start is None:
-            self.count_start = time.time()
+            self.count_start = time.monotonic()
 
         if self.paused:
-            elapsed = int((self.pause_started_at or time.time()) - self.count_start - self.paused_duration)
+            elapsed = int((self.pause_started_at if self.pause_started_at is not None else time.monotonic()) - self.count_start - self.paused_duration)
             state = self.t('state_paused')
         else:
-            elapsed = int(time.time() - self.count_start - self.paused_duration)
+            elapsed = int(time.monotonic() - self.count_start - self.paused_duration)
             state = self.t('state_running')
 
         if self.mode == 'countup':
@@ -1313,12 +1420,28 @@ class FullscreenClockApp:
         return self.format_hms(remain), f"{self.t('mode_countdown')} ({state})"
 
     def position_elements(self) -> None:
-        width = self.root.winfo_width()
-        height = self.root.winfo_height()
-        shadow_offset = 3 + self.time_font_size * 0.008
-        self.canvas.coords(self.time_shadow_item, width / 2 + shadow_offset, height * 0.42 + shadow_offset)
-        self.canvas.coords(self.time_item, width / 2, height * 0.42)
-        self.canvas.coords(self.desc_item, width / 2, height * 0.56)
+        width = max(self.root.winfo_width(), 1)
+        height = max(self.root.winfo_height(), 1)
+        font = tkfont.Font(root=self.root, font=self._time_font())
+        measured = max(font.measure('88:88:88'), 1)
+        # Font sizes are points; layout coordinates are physical pixels under DPI awareness.
+        point_pixels = float(self.root.tk.call('tk', 'scaling'))
+        size = max(12, min(self.time_font_size,
+                           int(self.time_font_size * (width - 140) / measured),
+                           int(height * 0.24 / point_pixels)))
+        fitted = (self.time_font_family, size, 'bold' if self.time_bold else 'normal')
+        self.canvas.itemconfigure(self.time_item, font=fitted)
+        self.canvas.itemconfigure(self.time_shadow_item, font=fitted)
+        center_y = height * 0.47
+        digit_height = size * point_pixels
+        self.canvas.coords(self.time_item, width / 2, center_y)
+        self.canvas.coords(self.time_shadow_item, width / 2 + 2, center_y + 2)
+        self.canvas.itemconfigure(self.mode_item, state='hidden')
+        self.canvas.coords(self.date_item, width / 2, center_y - digit_height * 0.7 - 16)
+        self.canvas.coords(self.desc_item, width / 2, center_y + digit_height * 0.7 + 16)
+        self.canvas.itemconfigure(self.desc_item, width=max(width - 120, 1))
+        self.canvas.itemconfigure(self.hint_item, state='hidden')
+        self.canvas.coords(self.status_item, 36, 40)
 
     def update_ui(self) -> None:
         if not self.running:
@@ -1336,7 +1459,7 @@ class FullscreenClockApp:
             self.canvas.itemconfigure(self.desc_item, text=self.custom_text, fill=self.desc_color)
             self._last_desc_key = desc_key
 
-        status_text = self.version_text()
+        status_text = '时钟' if self.lang == 'zh' else 'Clock'
         if status_text != self._last_status_key:
             self.canvas.itemconfigure(self.status_item, text=status_text)
             self._last_status_key = status_text
@@ -1347,13 +1470,31 @@ class FullscreenClockApp:
                 self.mode_label.configure(text=mode_label_text)
                 self._last_mode_label_text = mode_label_text
 
-        self.root.after(200, self.update_ui)
+        self._refresh_controls()
+        if mode_text != getattr(self, '_mode_key', None):
+            self.canvas.itemconfigure(self.mode_item, text=mode_text)
+            self._mode_key = mode_text
+        now = time.localtime()
+        date_text = (f'{now.tm_year}年{now.tm_mon}月{now.tm_mday}日  ·  星期' +
+                     '一二三四五六日'[now.tm_wday] if self.lang == 'zh'
+                     else time.strftime('%A  ·  %B %d, %Y', now))
+        if self.mode != 'clock':
+            date_text = mode_text
+        if date_text != getattr(self, '_date_key', None):
+            self.canvas.itemconfigure(self.date_item, text=date_text)
+            self._date_key = date_text
+        if self.lang != getattr(self, '_hint_lang', None):
+            self.canvas.itemconfigure(self.hint_item, text=(
+                'M 切换模式    ·    S 暂停 / 继续    ·    F 调整外观'
+                if self.lang == 'zh' else 'M Switch mode    ·    S Pause / resume    ·    F Appearance'))
+            self._hint_lang = self.lang
+        self._tick_id = self.root.after(200, self.update_ui)
 
 
 def main() -> None:
+    enable_high_dpi()
     root = tk.Tk()
-    app = FullscreenClockApp(root)
-    app.show_help()
+    app = FullscreenClockApp(root, preview='--preview' in sys.argv)
     root.mainloop()
 
 
