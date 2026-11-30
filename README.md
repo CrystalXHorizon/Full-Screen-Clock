@@ -1,191 +1,68 @@
-﻿# 全屏桌面时钟（Windows）
+# Moment · 全屏桌面时钟
 
-一款 Windows 桌面时钟应用，支持全屏显示、正倒计时、文字样式自定义，以及极简圆角功能栏。
+深色、安静、清晰的 Windows 桌面时钟。2.0 使用 Qt 重写整个界面：主窗口、侧边设置、时间编辑、颜色编辑和图片选择统一设计，支持高 DPI。
 
-## V1.1 界面更新
+## 使用
 
-炭黑底色、轻字重大数字和灰色圆角控件，采用 Apple 风格的克制布局。顶部直接选择时钟、正计时、倒计时；背景、文字、语言、隐藏栏和帮助收进底部「•••」菜单。外观面板支持滚动，Windows 原生高 DPI 渲染避免位图放大模糊。
+2.1 新增番茄钟与悬浮窗：顶部选择「番茄钟」，点击「番茄钟计划」调整专注、短休息、长休息时长及轮数。默认 25 / 5 / 15 分钟，每 4 轮长休息；每段结束后点击「开始下一段」。重置会清空本次完成轮数。
 
-已有配置会继续保留；点击「••• → 恢复极简外观」应用新设计。用 `py -3 clock_app.py --preview` 可以预览默认外观，不覆盖自己的背景和设置。
+底部「悬浮窗」切换为可拖动、始终置顶的迷你窗口，支持全部计时模式及暂停 / 继续。右上角箭头返回主窗口，计时状态保持不变。
 
-计时使用单调时钟；颜色、字号、背景缩放与语言均自动保存。配置保存在程序旁的 `user_state.json`（目录需要可写），并兼容旧配置。
+打开 `Moment-2.2.2.exe` 即可使用，无需安装 Python。
 
-## 验证
+- 顶部切换时钟、正计时、倒计时；倒计时提供 5 / 15 / 25 / 45 分钟预设。
+- 右上角设置按钮打开「外观 / 背景 / 文字 / 设置」面板，即时预览并自动保存。
+- 外观提供字体、大小、颜色、字重、秒数与日期开关。
+- 背景支持纯色、图片、缩放和遮暗；文字支持换行及独立字体、大小和颜色。
+- 背景图片等比铺满整个窗口。按 F11 或点击「全屏」时，窗口和背景会贴合屏幕四边，图片超出的部分会裁切。
+- 支持窗口置顶、专注模式、全屏、中英文和倒计时完成提示音。
+- 时钟手动调整后，点击重置按钮恢复系统时间。
 
-在有桌面会话和 Tkinter 的 Windows 环境运行：
+| 快捷键 | 操作 |
+| --- | --- |
+| Space | 开始 / 暂停计时（编辑文字时保持正常输入） |
+| Ctrl+R | 重置计时 / 恢复系统时间 |
+| Ctrl+, | 个性化面板 |
+| Ctrl+F | 专注模式 |
+| F11 | 全屏 |
+| Esc | 退出专注、收起面板或退出全屏 |
 
-```powershell
-py -3 -m unittest discover -s tests -v
-```
+倒计时需保持程序运行。关闭程序不会保留正在运行的计时任务。
 
-## About
+## 窗口内同步歌词
 
-- **当前版本**: V1.1
-- **技术栈**: Python 3.12+, Tkinter, Pillow
-- **构建**: PyInstaller 单文件 exe
-- **许可**: MIT
-- **项目地址**: [github.com/CrystalXHorizon/Full-Screen-Clock](https://github.com/CrystalXHorizon/Full-Screen-Clock)
+在网易云音乐播放歌曲后，点击 Moment 底部「歌词」，即可在主窗口的时间下方展开或收起歌词。悬浮时钟上的音符可返回主窗口并展开歌词。打开「在线匹配」后，Moment 会使用曲目信息优先查询网易云歌词，失败时尝试 LRCLIB。可关闭在线匹配并通过「LRC」导入当前歌曲的本地歌词。原文下方优先显示匹配的译文，否则显示下一句。
 
-## 功能特性
+播放信息通过 Windows 全局系统媒体传输控件（GSMTC）读取。网易云部分版本需要在播放器设置中开启「SMTC」或「系统媒体控制」。如果显示「估算」，表示播放器只提供曲目与播放状态，未提供进度。打开歌词窗时已播到一半，或拖动了进度条，可点击「校准」填入播放器当前时间。支持完整时间轴的会话可自动跟随拖动。若需要补全网易云的时间轴，可参照 [Lyricify 兼容说明](https://docs.lyricify.app/lyricify-fusion/app-faq/netease-cloud-music/) 和 [InfLink-rs](https://github.com/apoint123/InfLink-rs)。
 
-- 实时时钟显示（`HH:MM:SS`）
-- `正计时（Count Up）` 与 `倒计时（Count Down）`
-- 手动设置显示时间（`HH:MM:SS`）
-- 自定义展示文字（支持多行，回车换行）
-- 样式面板：
-  - 时间字号滑块 + 数字输入
-  - 文字字号滑块 + 数字输入
-  - 时间字体选择、粗体、投影
-  - 描述文字字体选择、粗体
-  - RGB 颜色滑块 + 数字输入
-- 背景自定义：
-  - 可选择背景图或纯色背景
-  - 背景缩放滑块（`20%` ~ `300%`）+ 数字输入
-- 底部圆角风格功能栏
-- 模式状态显示在时间上方
-- 功能栏隐藏/显示：
-  - 点击 `隐藏栏` 隐藏
-  - 隐藏后保留一个箭头按钮用于恢复
-- 中/英文界面切换
-- 全屏/窗口切换（按钮自动切换文字）
-- 状态持久化（自动保存恢复配置）
-- 支持打包单文件 `.exe`
+## 配置
 
-## 项目文件
+设置保存在 Windows 用户配置目录 `CrystalXHorizon/Moment/preferences.json` 中，写入采用原子替换。首次启动读取程序旁的旧版 `user_state.json`；旧文件保留。旧背景不可读时使用纯色背景。
 
-- `clock_app.py`：主程序源码
-- `desktop_ui.py`：Windows DPI 设置与圆角交互控件
-- `CHANGELOG.md`：版本记录
-- `scripts/build_client.ps1`：打包脚本（客户端输出到 Downloads）
+通过 `Moment-2.2.2.exe --preview` 查看默认设计，预览模式不会写入配置。已有用户可以在「外观」底部点击「恢复默认外观」应用新版默认样式。
 
-## 运行环境
+## 开发与构建
 
-- Python 3.12+
-- Pillow（用于更完整的图片格式支持与高质量缩放）
-
-安装依赖：
+Windows、Python 3.12：
 
 ```powershell
-py -3 -m pip install -r requirements.txt
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt pyinstaller==6.22.2
+.\.venv\Scripts\python.exe clock_app.py --preview
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\scripts\build_client.ps1
 ```
 
-## 源码运行
+成品生成到 `dist/Moment-2.2.2.exe`。通过 `-Python` 和 `-OutputDirectory` 指定解释器与输出目录。发布标签触发 Windows 构建和测试。
 
-```powershell
-py -3 clock_app.py
-```
+`scripts/render_preview.py` 渲染实际 Qt 控件，输出主窗口及二级界面的检查图片到 `artifacts/preview`。
 
-## 打包 EXE
+## 代码结构
 
-推荐（输出到 `Downloads`，且不在仓库保留构建垃圾）：
+- `clock_core.py`：独立计时模型、配置校验与迁移。
+- `qt_widgets.py`：统一控件、样式、时间和颜色窗口。
+- `qt_clock.py`：时钟绘制、主窗口和个性化面板。
+- `clock_app.py`：启动入口。
+- `tests/`：计时逻辑及 Qt 交互回归测试。
 
-```powershell
-.\scripts\build_client.ps1 -Version V1.1
-```
-
-## 快捷键
-
-- `H`：帮助
-- `B`：选择背景图片
-- `C`：选择背景颜色
-- `T`：编辑自定义文字
-- `L`：选择描述文字颜色
-- `F`：打开样式面板
-- `M`：切换模式
-- `R`：重置计时
-- `S`：暂停/继续计时
-- `Esc`：退出全屏
-- `Q`：退出程序
-
----
-
-# Desktop Clock (Windows)
-
-A Windows desktop clock app with fullscreen display, timing modes, customizable text styles, and a minimal rounded control bar.
-
-## About
-
-- **Version**: V1.1
-- **Stack**: Python 3.12+, Tkinter, Pillow
-- **Build**: PyInstaller single-file exe
-- **License**: MIT
-- **Repository**: [github.com/CrystalXHorizon/Full-Screen-Clock](https://github.com/CrystalXHorizon/Full-Screen-Clock)
-
-## V1.1 update
-
-A charcoal canvas, light-weight adaptive digits and rounded neutral controls inspired by Apple's minimal design. Direct mode selection sits at the top and compact actions at the bottom. The **•••** menu contains background, text, language, help, toolbar visibility and **Restore minimal appearance**. Native Windows DPI awareness prevents bitmap stretching; the appearance panel scrolls and resizes.
-
-Existing preferences are preserved. Run `py -3 clock_app.py --preview` for a fresh, non-persistent preview.
-
-Timers use a monotonic clock. Appearance and language settings are validated and saved atomically to `user_state.json` beside the app; the directory must be writable.
-
-## Features
-
-- Real-time clock display (`HH:MM:SS`)
-- `Count Up` and `Count Down` modes
-- Set current displayed time manually (`HH:MM:SS`)
-- Custom text content (multi-line supported)
-- Text style panel:
-  - Time font size slider + numeric input
-  - Text font size slider + numeric input
-  - Time font selection  , bold, shadow
-  - Text font selection (9), bold
-  - RGB color sliders + numeric inputs
-- Background customization:
-  - Select image or solid color background
-  - Background scale slider (`20%` to `300%`) + numeric input
-- Minimal rounded toolbar
-- Mode status displayed above the clock
-- Toolbar hide/show:
-  - Click `隐藏栏` to hide
-  - Keep only one arrow button to restore toolbar
-- Chinese/English language toggle
-- Fullscreen toggle (button text changes with state)
-- State persistence (auto-save/restore config)
-- Packaged single-file `.exe` support
-
-## Project Files
-
-- `clock_app.py`: main app source code
-- `desktop_ui.py`: native DPI setup and reusable rounded controls
-- `CHANGELOG.md`: version history
-- `scripts/build_client.ps1`: build script (outputs client to Downloads)
-
-## Requirements
-
-- Python 3.12+
-- Pillow (for robust image support and scaling)
-
-Install dependencies:
-
-```powershell
-py -3 -m pip install -r requirements.txt
-```
-
-## Run from Source
-
-```powershell
-py -3 clock_app.py
-```
-
-## Build EXE
-
-Recommended (outputs to `Downloads` and keeps repo clean):
-
-```powershell
-.\scripts\build_client.ps1 -Version V1.1
-```
-
-## Shortcuts
-
-- `H`: Help
-- `B`: Select background image
-- `C`: Select background color
-- `T`: Edit custom text
-- `L`: Select description text color
-- `F`: Open style panel
-- `M`: Switch mode
-- `R`: Reset timer
-- `S`: Pause/Resume timer
-- `Esc`: Exit fullscreen
-- `Q`: Quit app
+项目使用 MIT 许可。依赖说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

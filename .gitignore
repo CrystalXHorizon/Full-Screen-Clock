@@ -13,3 +13,4 @@ Thumbs.db
 user_state.json
 user_state.json.tmp
 .venv/
+artifacts/
