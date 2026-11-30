@@ -33,7 +33,7 @@ class LyricsLookup(QObject):
 
     def request(self, host, path, params, callback):
         request = QNetworkRequest(QUrl(f'{host}{path}?{urlencode(params)}'))
-        request.setRawHeader(b'User-Agent', b'Moment/2.2.2 (https://github.com/CrystalXHorizon/Full-Screen-Clock)')
+        request.setRawHeader(b'User-Agent', b'Moment/2.2.3 (https://github.com/CrystalXHorizon/Full-Screen-Clock)')
         if host == NETEASE:
             request.setRawHeader(b'Referer', b'https://music.163.com/')
         request.setTransferTimeout(5500)

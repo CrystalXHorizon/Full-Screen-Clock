@@ -3,7 +3,8 @@ from collections import OrderedDict
 from pathlib import Path
 import time
 
-from PySide6.QtCore import Qt, QTime, QTimer
+from PySide6.QtCore import Qt, QPoint, QRectF, QTime, QTimer
+from PySide6.QtGui import QColor, QImage, QLinearGradient, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (QDialog, QFileDialog, QFrame, QSizePolicy, QTimeEdit,
                                QVBoxLayout)
 
@@ -28,13 +29,17 @@ class LyricsPanel(QFrame):
         self.error = ''
         self.media_error = False
 
-        self.setObjectName('card')
+        self.setObjectName('lyricsGlass')
+        self.glass_key = None
+        self.glass_photo = QImage()
+        self.glass_tint = QColor(10, 16, 26, 70)
         self.setMaximumWidth(680)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         body = QVBoxLayout(self)
         body.setContentsMargins(16, 8, 12, 8)
         body.setSpacing(0)
         self.song = label('', 'muted')
+        self.song.setStyleSheet('color: #d4ddeb;')
         self.song.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self.collapse_btn = button(glyph='close', callback=owner.toggle_lyrics, role='ghost')
         self.collapse_btn.setFixedSize(28, 26)
@@ -47,7 +52,7 @@ class LyricsPanel(QFrame):
         self.current.setWordWrap(True)
         self.current.setFixedHeight(51)
         self.following = label('', 'muted')
-        self.following.setStyleSheet('font-size: 13px; color: #abb4c6;')
+        self.following.setStyleSheet('font-size: 13px; color: #d0daea;')
         self.following.setFixedHeight(20)
         for widget in (self.song, self.current, self.following):
             widget.setTextFormat(Qt.TextFormat.PlainText)
@@ -56,6 +61,7 @@ class LyricsPanel(QFrame):
             widget.setAlignment(Qt.AlignmentFlag.AlignCenter)
             body.addWidget(widget)
         self.status = label('', 'muted')
+        self.status.setStyleSheet('color: #c5d0e0;')
         self.status.setTextFormat(Qt.TextFormat.PlainText)
         self.status.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self.align_btn = button(callback=self.align, role='ghost')
@@ -64,7 +70,10 @@ class LyricsPanel(QFrame):
         self.online_btn.setCheckable(True)
         self.online_btn.setChecked(owner.preferences.lyrics_online)
         for control in (self.align_btn, self.local_btn, self.online_btn):
-            control.setStyleSheet('QPushButton { padding: 4px 8px; } QPushButton:checked { background: #303a4d; color: #e0e9fc; }')
+            control.setStyleSheet(
+                'QPushButton { padding: 4px 8px; color: #dae3f2; } '
+                'QPushButton:hover, QPushButton:checked { background: rgba(220, 235, 255, 44); color: white; } '
+                'QPushButton:disabled { color: #7f8b9d; }')
         controls = row(self.status, self.align_btn, self.local_btn, self.online_btn)
         controls.setStretch(0, 1)
         body.addLayout(controls)
@@ -72,6 +81,65 @@ class LyricsPanel(QFrame):
         self.timer.setInterval(100)
         self.timer.timeout.connect(self.tick)
         self.retranslate()
+
+    def blurred_photo(self):
+        scene = self.owner.shell
+        if scene.image.isNull():
+            self.glass_key, self.glass_photo = None, QImage()
+            return self.glass_photo
+
+        pos = self.mapTo(scene, QPoint())
+        prefs = self.owner.preferences
+        key = (scene.image.cacheKey(), scene.size(), self.size(), pos, prefs.bg_color,
+               prefs.bg_scale_percent, prefs.dim_percent, self.owner.focus_mode)
+        if self.glass_key != key:
+            # Average a larger sample so thin lines soften evenly instead of breaking into spots.
+            sample = QImage(self.size() / 2, QImage.Format.Format_RGB32)
+            sampler = QPainter(sample)
+            sampler.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+            sampler.scale(sample.width()/self.width(), sample.height()/self.height())
+            sampler.translate(-pos)
+            scene.paint_photo(sampler)
+            sampler.end()
+            self.glass_photo = sample.scaled(self.size() / 14, Qt.AspectRatioMode.IgnoreAspectRatio,
+                                            Qt.TransformationMode.SmoothTransformation)
+            average = sample.scaled(1, 1, Qt.AspectRatioMode.IgnoreAspectRatio,
+                                    Qt.TransformationMode.SmoothTransformation).pixelColor(0, 0)
+            brightness = .21*average.redF() + .72*average.greenF() + .07*average.blueF()
+            self.glass_tint.setAlpha(70 + round(max(0, brightness - .35)*140))
+            self.glass_key = key
+        return self.glass_photo
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
+        bounds = QRectF(self.rect()).adjusted(.5, .5, -.5, -.5)
+        shape = QPainterPath()
+        shape.addRoundedRect(bounds, 22, 22)
+
+        photo = self.blurred_photo()
+        if not photo.isNull():
+            painter.save()
+            painter.setClipPath(shape)
+            painter.setOpacity(.82)
+            painter.drawImage(bounds.adjusted(-4, -2, 4, 2), photo)
+            painter.restore()
+            painter.fillPath(shape, self.glass_tint)
+
+        sheen = QLinearGradient(bounds.topLeft(), bounds.bottomRight())
+        sheen.setColorAt(0, QColor(216, 233, 255, 41))
+        sheen.setColorAt(.42, QColor(175, 196, 230, 12))
+        sheen.setColorAt(1, QColor(202, 221, 255, 27))
+        painter.fillPath(shape, sheen)
+
+        rim = QLinearGradient(bounds.topLeft(), bounds.bottomRight())
+        rim.setColorAt(0, QColor(247, 251, 255, 136))
+        rim.setColorAt(.25, QColor(244, 249, 255, 48))
+        rim.setColorAt(.65, QColor(215, 231, 254, 31))
+        rim.setColorAt(1, QColor(231, 242, 255, 106))
+        painter.setPen(QPen(rim, 1))
+        painter.drawPath(shape)
+        painter.end()
 
     def retranslate(self):
         tr = self.owner.tr

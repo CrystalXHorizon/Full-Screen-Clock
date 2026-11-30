@@ -13,7 +13,7 @@ from lyrics_panel import LyricsPanel
 from qt_modes import PomodoroDialog, FloatingClock
 from qt_widgets import STYLE, icon, label, button, row, Segmented, Switch, SliderField, Modal, TimeDialog, ColorDialog
 
-APP_VERSION = '2.2.2'
+APP_VERSION = '2.2.3'
 
 
 class WindowBackdrop(QFrame):
@@ -42,11 +42,7 @@ class WindowBackdrop(QFrame):
         self.image, self.image_path = image, path
         self.update()
 
-    def paintEvent(self, event):
-        if self.image.isNull():
-            super().paintEvent(event)
-            return
-
+    def paint_photo(self, painter):
         prefs = self.owner.preferences
         bounds = QRectF(self.rect())
         scale = max(bounds.width()/self.image.width(), bounds.height()/self.image.height())
@@ -54,13 +50,6 @@ class WindowBackdrop(QFrame):
         width, height = self.image.width()*scale, self.image.height()*scale
         target = QRectF((bounds.width()-width)/2, (bounds.height()-height)/2, width, height)
 
-        painter = QPainter(self)
-        painter.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
-        rounded = not self.property('edgeToEdge')
-        if rounded:
-            clip = QPainterPath()
-            clip.addRoundedRect(bounds, 16, 16)
-            painter.setClipPath(clip)
         painter.fillRect(bounds, QColor(prefs.bg_color))
         painter.drawImage(target, self.image)
         painter.fillRect(bounds, QColor(0, 0, 0, round(255*prefs.dim_percent/100)))
@@ -74,6 +63,21 @@ class WindowBackdrop(QFrame):
             shade.setColorAt(1-fade, QColor(0, 0, 0, 0))
             shade.setColorAt(1, QColor(0, 0, 0, 170))
             painter.fillRect(bounds, shade)
+
+    def paintEvent(self, event):
+        if self.image.isNull():
+            super().paintEvent(event)
+            return
+
+        painter = QPainter(self)
+        painter.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
+        rounded = not self.property('edgeToEdge')
+        bounds = QRectF(self.rect())
+        if rounded:
+            clip = QPainterPath()
+            clip.addRoundedRect(bounds, 16, 16)
+            painter.setClipPath(clip)
+        self.paint_photo(painter)
         if rounded:
             painter.setPen(QColor(255, 255, 255, 45))
             painter.drawRoundedRect(bounds.adjusted(.5, .5, -.5, -.5), 16, 16)

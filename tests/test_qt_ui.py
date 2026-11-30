@@ -6,7 +6,7 @@ import time
 import unittest
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication, QDialog, QComboBox, QPlainTextEdit
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtGui import QColor, QFontDatabase, QImage
 from clock_core import PreferenceStore
@@ -45,6 +45,7 @@ class UITests(unittest.TestCase):
 
     @patch('lyrics_panel.WindowsMedia')
     def test_lyrics_stay_inside_the_main_window(self, monitor):
+        monitor.return_value.updates = []
         window = self.window
         window.resize(840, 580)
         window.change_mode('countdown')
@@ -72,6 +73,34 @@ class UITests(unittest.TestCase):
         panel.collapse_btn.click()
         self.assertFalse(panel.isVisible())
         monitor.return_value.stop.assert_called_once()
+
+    @patch('lyrics_panel.WindowsMedia')
+    def test_lyrics_glass_picks_up_the_background_photo(self, monitor):
+        monitor.return_value.updates = []
+        window = self.window
+        window.lyrics_btn.click()
+        APP.processEvents()
+        panel = window.lyrics
+        point = panel.mapTo(window, QPoint(64, 63))
+
+        def sample_photo(name, color):
+            path = Path(self.temp.name) / (name + '.png')
+            image = QImage(50, 50, QImage.Format.Format_RGB32)
+            image.fill(QColor(color))
+            self.assertTrue(image.save(str(path)))
+            window.preferences.bg_path = str(path)
+            window.shell.load_background()
+            APP.processEvents()
+            return window.grab().toImage().pixelColor(point)
+
+        warm = sample_photo('warm', '#f03630')
+        cool = sample_photo('cool', '#303bf0')
+        self.assertGreater(warm.red(), warm.blue() + 30)
+        self.assertGreater(cool.blue(), cool.red() + 30)
+        window.remove_image()
+        APP.processEvents()
+        window.grab()
+        self.assertTrue(panel.glass_photo.isNull())
 
     def test_fullscreen_photo_covers_edges_and_window_chrome(self):
         window = self.window
